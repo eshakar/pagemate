@@ -1,4 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
+import { getConnectionToken } from '@nestjs/mongoose';
+import type { Connection } from 'mongoose';
 import type request from 'supertest';
 import { asha, startTestApp, type TestApp } from './test-app';
 
@@ -97,6 +99,44 @@ describe('Auth', () => {
         .post('/auth/login')
         .send({ email: asha.email, password: { $ne: null } })
         .expect(400));
+
+    describe('limit', () => {
+      const logIn = (password: string, email = asha.email) =>
+        browser().post('/auth/login').send({ email, password });
+      const guess = async (times: number) => {
+        const results = await Promise.all(Array.from({ length: times }, () => logIn('wrong')));
+        return results.map((res) => res.status);
+      };
+
+      it('blocks even the right password after 10 attempts, until the window ends', async () => {
+        await t.signUp();
+        await t.signUp({ email: 'ravi@example.com' });
+
+        const statuses = await guess(12);
+        expect(statuses.filter((status) => status === 401)).toHaveLength(10);
+        expect(statuses.filter((status) => status === 429)).toHaveLength(2);
+        await logIn(asha.password).expect(429);
+        await logIn(asha.password, 'ravi@example.com').expect(200);
+
+        await t.app
+          .get<Connection>(getConnectionToken())
+          .model('LoginAttempts')
+          .updateOne({ _id: asha.email }, { expiresAt: new Date(Date.now() - 1000) });
+        await logIn(asha.password).expect(200);
+      });
+
+      it('starts again after a successful login', async () => {
+        await t.signUp();
+        await guess(9);
+        await logIn(asha.password).expect(200);
+        expect(await guess(10)).not.toContain(429);
+      });
+
+      it('treats an unknown email the same way', async () => {
+        const statuses = await guess(11);
+        expect(statuses.filter((status) => status === 429)).toHaveLength(1);
+      });
+    });
   });
 
   describe('protected routes', () => {

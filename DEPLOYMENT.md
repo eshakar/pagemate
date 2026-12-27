@@ -81,7 +81,7 @@ Open `https://YOUR-API/health`. It should show `"status":"ok"` and `"database":"
 
 ## Before you invite real users
 
-- **Limit login attempts.** The API does not do this yet. Add it at the API, or with a firewall rule at Vercel. The API has its own public address, so a rule at Vercel alone does not cover it.
+- **Limit sign-ups.** Logins are limited to 10 attempts per email address in 15 minutes. Nothing limits how many accounts one person creates, or guesses spread over many email addresses.
 - **Set spending limits** at Google and Sarvam. The app limits each account to 100 AI requests a day, but anyone can create accounts.
 - **Use Gemini's paid tier.** On the free tier, Google may use notes and questions to improve its products, and audio in Gemini's languages stops after 10 requests a day.
 - **AI limits are loose on Vercel.** They are counted in the memory of each API process, and Vercel can run several. On Railway or Render, run one process. For a firm limit, count in the database.
