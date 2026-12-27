@@ -1,0 +1,27 @@
+{
+  "name": "pagemate",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --recursive run dev",
+    "dev:web": "pnpm --filter next-pagemate dev",
+    "dev:api": "pnpm --filter nest-pagemate dev",
+    "build": "pnpm --recursive run build",
+    "lint": "pnpm --parallel --recursive run lint",
+    "typecheck": "pnpm --parallel --recursive run typecheck",
+    "test": "pnpm --recursive run test",
+    "test:e2e": "pnpm --filter nest-pagemate test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "seed": "pnpm --filter nest-pagemate seed",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

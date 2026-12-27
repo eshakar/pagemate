@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "web", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:web"], "port": 3000 },
+    { "name": "api", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:api"], "port": 4000 },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "next-pagemate", "start"],
+      "port": 3000
+    },
+    {
+      "name": "api-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "nest-pagemate", "start"],
+      "port": 4000
+    }
+  ]
+}
