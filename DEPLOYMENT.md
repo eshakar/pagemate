@@ -1,22 +1,22 @@
 # Deploying PageMate
 
-| Part     | Host                            |
-| -------- | ------------------------------- |
-| Database | MongoDB Atlas                   |
-| API      | Railway or Render (one of them) |
-| Web app  | Vercel                          |
+| Part     | Host                               |
+| -------- | ---------------------------------- |
+| Database | MongoDB Atlas                      |
+| API      | Vercel (in use), Railway or Render |
+| Web app  | Vercel                             |
 
-Deploy in this order: each step needs an address from the one before. All three hosts deploy from a Git repository, so push the project to GitHub first. `.env` files are ignored by Git: enter their values at the host instead.
+Deploy in this order: each step needs an address from the one before. The hosts deploy from a Git repository, so push the project to GitHub first. `.env` files are ignored by Git: enter their values at the host instead.
 
 ## 1. Database: MongoDB Atlas
 
 1. Create a cluster and a database user with a long random password.
-2. Under **Network Access**, allow the addresses of your API host. Railway and Render use changing addresses unless you pay for fixed ones. In that case you need `0.0.0.0/0`, which lets anyone try to log in, so the password is your only protection.
+2. Under **Network Access**, allow the addresses of your API host. Vercel, Railway and Render use changing addresses unless you pay for fixed ones. In that case you need `0.0.0.0/0`, which lets anyone try to log in, so the password is your only protection.
 3. Copy the connection string and put the database name before the `?`: `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/pagemate?retryWrites=true`. Characters such as `@` or `/` in the password must be URL-encoded.
 
-## 2. API: Railway or Render
+## 2. API: Vercel, Railway or Render
 
-Use the same variables on both hosts. The host sets `PORT` itself.
+Use the same variables on every host. The host sets `PORT` itself.
 
 | Variable                                  | Value                                                                             |
 | ----------------------------------------- | --------------------------------------------------------------------------------- |
@@ -28,7 +28,16 @@ Use the same variables on both hosts. The host sets `PORT` itself.
 
 You do not know `WEB_ORIGIN` yet. Enter the address you plan to use and correct it after step 3.
 
-Both apps share one lockfile in the project root, so **leave the root directory empty** on either host.
+### Vercel
+
+1. Import the repository as its own project and set the **Root Directory** to `nest-pagemate`. Vercel recognises NestJS, so keep the default commands.
+2. Add the variables above, except `NODE_ENV`: Vercel sets it when the API runs.
+3. Add `NODE_OPTIONS` with the value `--experimental-require-module`. NestJS 12 consists of ES modules, and Vercel does not let our CommonJS build load them without it. The log then shows `ERR_REQUIRE_ESM`.
+4. Deploy again after you change a variable.
+
+`nest-pagemate/vercel.json` runs the API in Mumbai. Change `regions` if the database is elsewhere. If the log stops after "dependencies initialized", the API cannot reach the database: check **Network Access** in Atlas.
+
+Railway and Render need the project root, because both apps share its lockfile. **Leave the root directory empty** there.
 
 ### Railway
 
@@ -75,6 +84,6 @@ Open `https://YOUR-API/health`. It should show `"status":"ok"` and `"database":"
 - **Limit login attempts.** The API does not do this yet. Add it at the API, or with a firewall rule at Vercel. The API has its own public address, so a rule at Vercel alone does not cover it.
 - **Set spending limits** at Google and Sarvam. The app limits each account to 100 AI requests a day, but anyone can create accounts.
 - **Use Gemini's paid tier.** On the free tier, Google may use notes and questions to improve its products, and audio in Gemini's languages stops after 10 requests a day.
-- **Run one API process.** The AI limits are counted in its memory.
+- **AI limits are loose on Vercel.** They are counted in the memory of each API process, and Vercel can run several. On Railway or Render, run one process. For a firm limit, count in the database.
 - **Turn on Atlas backups.** Not every cluster size includes them.
 - **Do not seed the demo account** in this database. Its password is public.
